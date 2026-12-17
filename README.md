@@ -12,6 +12,7 @@ Every push to `main` rebuilds and redeploys the site automatically (see `.github
 
 - **Words, products, occasions, journal, FAQs:** edit `src/data.mjs`.
 - **Look and feel:** edit `public/style.css`.
+- **Add more photos of a piece:** save them in `public/img/` (full size) and `public/img/sm/` (about 640px wide), named `<id>-<anything>.webp`, for example `7-2.webp` or `7-on-body.webp`. They appear in the product gallery automatically, in name order. Each piece also has a `<id>-closeup.webp`, cut from its main photo; it always shows last, and you can delete it once real photos arrive.
 - **Add a product:** put its photo in `public/img/` (full size) and `public/img/sm/` (about 640px wide), named by its id (for example `11.webp`), then add an entry to `products` in `src/data.mjs`.
 
 Then preview it locally by rebuilding:

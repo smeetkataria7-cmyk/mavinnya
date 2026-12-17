@@ -162,20 +162,69 @@
     });
   } else rv.forEach(el => el.classList.add('in'));
 
-  /* ---------- product zoom + lightbox ---------- */
+  /* ---------- product gallery, zoom + lightbox ---------- */
   const lb = $('[data-lightbox]');
+  const zooms = $$('[data-zoom]');
+  let lbI = 0;
   function closeLightbox() { if (lb && !lb.hidden) { lb.hidden = true; document.body.classList.remove('lock'); } }
-  $$('[data-zoom]').forEach(z => {
+  function showLightbox(i) {
+    lbI = (i + zooms.length) % zooms.length;
+    const z = zooms[lbI], li = $('img', lb);
+    li.src = z.dataset.full;
+    li.alt = $('img', z).alt;
+    $('[data-lb-count]', lb).textContent = zooms.length > 1 ? `${lbI + 1} / ${zooms.length}` : '';
+    $$('.lb-nav', lb).forEach(b => (b.hidden = zooms.length < 2));
+    if (lb.hidden) { lb.hidden = false; document.body.classList.add('lock'); }
+  }
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  zooms.forEach((z, i) => {
     const im = $('img', z);
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (fine) {
       z.addEventListener('mouseenter', () => z.classList.add('on'));
       z.addEventListener('mouseleave', () => { z.classList.remove('on'); im.style.transformOrigin = ''; });
       z.addEventListener('mousemove', e => { const r = z.getBoundingClientRect(); im.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; });
     }
-    z.addEventListener('click', () => { $('img', lb).src = z.dataset.full; $('img', lb).alt = im.alt; lb.hidden = false; document.body.classList.add('lock'); });
+    z.addEventListener('click', () => showLightbox(i));
   });
-  if (lb) lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('[data-lb-close]')) closeLightbox(); });
+  if (lb) {
+    lb.addEventListener('click', e => {
+      const s = e.target.closest('[data-lb-step]');
+      if (s) { showLightbox(lbI + +s.dataset.lbStep); return; }
+      if (e.target === lb || e.target.closest('[data-lb-close]')) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (lb.hidden) return;
+      if (e.key === 'ArrowRight') showLightbox(lbI + 1);
+      if (e.key === 'ArrowLeft') showLightbox(lbI - 1);
+    });
+    let x0 = null;
+    lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const d = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(d) > 50) showLightbox(lbI + (d < 0 ? 1 : -1));
+    });
+  }
+  const track = $('[data-gal-track]');
+  if (track) {
+    const thumbs = $$('[data-gal-go]'), count = $('[data-gal-count]');
+    const n = track.children.length;
+    let cur = 0;
+    const mark = i => {
+      cur = i;
+      thumbs.forEach((t, k) => t.toggleAttribute('aria-current', k === i));
+      if (count) count.textContent = `${i + 1} / ${n}`;
+    };
+    track.addEventListener('scroll', () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== cur) mark(i);
+    }, { passive: true });
+    thumbs.forEach((t, i) => t.addEventListener('click', () => {
+      track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      mark(i);
+    }));
+  }
 
   /* ---------- sticky buy bar (mobile product page) ---------- */
   const sticky = $('[data-sticky]'), mainBtn = $('.pdp-btns [data-add]');

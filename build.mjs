@@ -1,5 +1,5 @@
 // Builds the static site into dist/. Run: node build.mjs
-import { mkdirSync, rmSync, writeFileSync, cpSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, cpSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, products, badges, edit, categories, occasions, journal, faqs } from './src/data.mjs';
@@ -18,6 +18,18 @@ const url = p => `/pieces/${p.slug}`;
 const cat = p => p.type[0] === 'Necklaces' ? 'Necklace set' : p.type[0] === 'Kadas & bangles' ? 'Kada' : p.type[0];
 const wa = text => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 const dims = { 4: [1193, 895], 10: [1221, 1280] };
+
+// Extra photos are found automatically: put them in public/img (and a ~640px copy in public/img/sm)
+// named <id>-<anything>.webp, e.g. 7-2.webp, 7-on-body.webp. They show in the order of their names,
+// after the main photo. <id>-closeup.webp (cut from the main photo) always goes last.
+const imgFiles = readdirSync(join(root, 'public', 'img'));
+const label = s => s === 'closeup' ? 'Close-up' : /^\d+$/.test(s) ? '' : s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+function shots(p) {
+  const extra = imgFiles.map(f => f.match(new RegExp(`^${p.id}-(.+)\\.webp$`))).filter(Boolean)
+    .map(m => ({ key: `${p.id}-${m[1]}`, tag: label(m[1]), last: m[1] === 'closeup' }))
+    .sort((a, b) => a.last - b.last || a.key.localeCompare(b.key, undefined, { numeric: true }));
+  return [{ key: String(p.id), tag: '' }, ...extra];
+}
 
 function img(id, { alt = '', sizes = '(min-width: 900px) 25vw, 50vw', eager = false, cls = '' } = {}) {
   const [w, h] = dims[id] || [960, 1280];
@@ -108,7 +120,7 @@ function drawers() {
   </div>
 </aside>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
-<div class="lightbox" data-lightbox hidden><button class="ib" data-lb-close aria-label="Close">${I.close}</button><img alt=""></div>`;
+<div class="lightbox" data-lightbox hidden><button class="ib" data-lb-close aria-label="Close">${I.close}</button><button class="ib lb-nav prev" data-lb-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><img alt=""><button class="ib lb-nav next" data-lb-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><span class="lb-count" data-lb-count></span></div>`;
 }
 
 function newsletter() {
@@ -185,7 +197,7 @@ function card(p, { badge = true, sizes } = {}) {
   const b = badge && badges[p.id];
   return `<article class="card rv" data-name="${esc(p.name)}" data-type="${esc(p.type.join('|'))}" data-occasion="${esc(p.occasion.join('|'))}" data-range="${esc(p.range)}" data-material="${esc(p.material)}" data-finish="${esc(p.finish)}" data-keys="${esc([p.name, ...p.type, ...p.occasion, p.material, p.finish].join(' ').toLowerCase())}">
   <div class="card-media">
-    <a href="${url(p)}" class="arch" tabindex="-1" aria-hidden="true">${img(p.id, { alt: '', sizes })}</a>
+    <a href="${url(p)}" class="arch" tabindex="-1" aria-hidden="true">${img(p.id, { alt: '', sizes })}${shots(p)[1] ? img(shots(p)[1].key, { alt: '', sizes, cls: 'alt' }) : ''}</a>
     ${b ? `<span class="badge">${esc(b)}</span>` : ''}
     <button class="save" data-save="${p.id}" aria-label="Save ${esc(p.name)}" aria-pressed="false">${I.heart}</button>
     <button class="quick" data-add="${p.id}">${I.plus}Add to bag</button>
@@ -354,7 +366,12 @@ for (const p of products) {
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/shop">Shop</a><span>/</span><a href="/shop?type=${encodeURIComponent(p.type[0])}">${esc(p.type[0])}</a><span>/</span><span aria-current="page">${esc(p.name)}</span></nav>
 <section class="pdp">
   <div class="pdp-media">
-    <div class="zoom" data-zoom data-full="/img/${p.id}.webp">${img(p.id, { alt: `${p.name}`, eager: true, sizes: '(min-width: 900px) 50vw, 100vw' })}<span class="zoom-hint">Hover to zoom · tap to enlarge</span></div>
+    <div class="gal" data-gal>
+      <div class="gal-track" data-gal-track>${shots(p).map((s, i) => `<div class="gal-slide zoom" data-zoom data-full="/img/${s.key}.webp">${img(s.key, { alt: s.tag ? `${p.name}, ${s.tag.toLowerCase()}` : p.name, eager: i === 0, sizes: '(min-width: 900px) 50vw, 100vw' })}${s.tag ? `<span class="gal-tag">${esc(s.tag)}</span>` : ''}</div>`).join('')}</div>
+      <span class="zoom-hint">Hover to zoom · tap to enlarge</span>
+      ${shots(p).length > 1 ? `<span class="gal-count" data-gal-count>1 / ${shots(p).length}</span>` : ''}
+    </div>
+    ${shots(p).length > 1 ? `<div class="gal-thumbs">${shots(p).map((s, i) => `<button data-gal-go="${i}" aria-label="Photo ${i + 1}${s.tag ? `: ${s.tag.toLowerCase()}` : ''}"${i === 0 ? ' aria-current="true"' : ''}><img src="/img/sm/${s.key}.webp" alt="" loading="lazy" width="96" height="128"></button>`).join('')}</div>` : ''}
   </div>
   <div class="pdp-txt">
     <p class="eyebrow">${esc(p.tier)} · ${esc(cat(p))}</p>
