@@ -4,7 +4,8 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const MV = window.MV || { products: [], wa: '' };
   const P = Object.fromEntries(MV.products.map(p => [p.id, p]));
-  const origin = location.origin;
+  const B = MV.base || '';
+  const origin = location.origin + B;
   const waLink = t => `https://wa.me/${MV.wa}?text=${encodeURIComponent(t)}`;
   const store = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -72,7 +73,7 @@
   let bag = store.get('mv-bag', []).filter(x => P[x.id]);
   const bagCount = $('[data-bag-count]');
   function line(p, extra) {
-    return `<div class="line"><a href="/pieces/${p.s}" tabindex="-1"><img src="/img/sm/${p.id}.webp" alt=""></a><div><a href="/pieces/${p.s}">${p.n}</a><small>${p.c} · Price on request</small>${extra}</div>`;
+    return `<div class="line"><a href="${B}/pieces/${p.s}" tabindex="-1"><img src="${B}/img/sm/${p.id}.webp" alt=""></a><div><a href="${B}/pieces/${p.s}">${p.n}</a><small>${p.c} · Price on request</small>${extra}</div>`;
   }
   function renderBag() {
     const n = bag.reduce((a, x) => a + x.q, 0);
@@ -142,8 +143,8 @@
   function runSearch() {
     const q = sIn.value.trim().toLowerCase();
     const hits = q ? MV.products.filter(p => (p.n + ' ' + p.k).toLowerCase().includes(q)) : MV.products.slice(0, 4);
-    sRes.innerHTML = (q ? '' : '<p class="eyebrow">Popular pieces</p>') + hits.slice(0, 6).map(p => `<a href="/pieces/${p.s}"><img src="/img/sm/${p.id}.webp" alt=""><span><b>${p.n}</b><small>${p.c}</small></span></a>`).join('') +
-      (q ? (hits.length ? `<a class="all" href="/shop?q=${encodeURIComponent(q)}">See all results</a>` : `<p>Nothing found for “${q.replace(/</g, '&lt;')}”. Try “earrings”, “kundan” or “festive”.</p>`) : '');
+    sRes.innerHTML = (q ? '' : '<p class="eyebrow">Popular pieces</p>') + hits.slice(0, 6).map(p => `<a href="${B}/pieces/${p.s}"><img src="${B}/img/sm/${p.id}.webp" alt=""><span><b>${p.n}</b><small>${p.c}</small></span></a>`).join('') +
+      (q ? (hits.length ? `<a class="all" href="${B}/shop?q=${encodeURIComponent(q)}">See all results</a>` : `<p>Nothing found for “${q.replace(/</g, '&lt;')}”. Try “earrings”, “kundan” or “festive”.</p>`) : '');
   }
   $('[data-search-open]').addEventListener('click', () => (sBox.hidden ? openSearch() : closeSearch()));
   $('[data-search-close]').addEventListener('click', closeSearch);
@@ -183,23 +184,6 @@
     addEventListener('scroll', check, { passive: true });
     check();
   }
-
-  /* ---------- newsletter (Netlify Forms) ---------- */
-  $$('[data-news]').forEach(f => f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const msg = f.parentElement.querySelector('[data-news-msg]');
-    const btn = $('button', f);
-    btn.disabled = true;
-    try {
-      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
-      if (!r.ok) throw new Error(r.status);
-      f.reset();
-      msg.textContent = 'You’re on the list. Thank you!';
-    } catch {
-      msg.textContent = 'That didn’t go through. Please try again in a moment.';
-    }
-    btn.disabled = false;
-  }));
 
   /* ---------- shop filters ---------- */
   const filters = $('#filters');

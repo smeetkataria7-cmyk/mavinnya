@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { site, products, badges, edit, categories, occasions, journal, faqs } from './src/data.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
+// BASE is the folder the site lives under, e.g. '/mavinnya' on GitHub Pages. Empty for local preview.
+const BASE = (process.env.BASE || '').replace(/\/$/, '');
+if (process.env.SITE_URL) site.url = process.env.SITE_URL.replace(/\/$/, '');
 const out = join(root, 'dist');
 const v = Date.now().toString(36); // cache-busting for css/js
 
@@ -114,16 +117,9 @@ function newsletter() {
   <div class="news-in rv">
     <img src="/img/mark-gold.png" alt="" class="news-mark" width="294" height="253">
     <p class="eyebrow light">The first look</p>
-    <h2>New pieces reach this list before anywhere else.</h2>
-    <p>One short note when Ritu adds something new. Nothing else.</p>
-    <form name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thanks" data-news>
-      <input type="hidden" name="form-name" value="newsletter">
-      <p hidden><label>Leave this empty <input name="bot-field"></label></p>
-      <label class="sr" for="news-email">Email address</label>
-      <input id="news-email" name="email" type="email" required placeholder="Your email address" autocomplete="email">
-      <button class="btn gold" type="submit">Join the list</button>
-    </form>
-    <p class="news-msg" data-news-msg role="status"></p>
+    <h2>See new pieces before anyone else.</h2>
+    <p>Ritu shares new arrivals on WhatsApp first. Send one message to join the list.</p>
+    <div class="btns center"><a class="btn gold" href="${wa('Hi Ritu, please add me to your new arrivals list.')}" target="_blank" rel="noopener">${I.wa}Join on WhatsApp</a></div>
   </div>
 </section>`;
 }
@@ -170,7 +166,7 @@ function layout({ title, desc = site.tagline, path, body, ogImg = 7 }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
 <link rel="stylesheet" href="/style.css?v=${v}">
-<script>window.MV=${JSON.stringify({ wa: site.whatsapp, products: catalog })}</script>
+<script>window.MV=${JSON.stringify({ base: BASE, wa: site.whatsapp, products: catalog })}</script>
 <script src="/app.js?v=${v}" defer></script>
 </head>
 <body>
@@ -525,31 +521,26 @@ pages['help'] = layout({
 </section>`,
 });
 
-pages['thanks'] = layout({
-  title: 'You’re on the list', path: '/thanks',
-  body: `<section class="page-h big"><img src="/img/mark.png" alt="" width="294" height="253" class="page-mark"><p class="eyebrow">Thank you</p><h1>You’re on the list.</h1><p class="lede">You’ll hear from us when Ritu adds something new.</p><div class="btns center"><a class="btn" href="/shop">Browse the collection</a></div></section>`,
-});
-
 pages['404'] = layout({
   title: 'Page not found', path: '/404',
   body: `<section class="page-h big"><img src="/img/mark.png" alt="" width="294" height="253" class="page-mark"><p class="eyebrow">Page not found</p><h1>This piece has moved on.</h1><p class="lede">The page you were looking for isn’t here. The rest of the collection is.</p><div class="btns center"><a class="btn" href="/shop">Shop the collection</a><a class="btn ghost" href="/">Go home</a></div></section>`,
 });
 
 /* ---------- write ---------- */
+function withBase(html) {
+  if (!BASE) return html;
+  return html
+    .replace(/(href|src|action)="\/(?!\/)/g, `$1="${BASE}/`)
+    .replace(/srcset="([^"]+)"/g, (m, v) => `srcset="${v.replace(/(^|, )\//g, `$1${BASE}/`)}"`);
+}
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'public'), out, { recursive: true });
 for (const [name, html] of Object.entries(pages)) {
   const file = join(out, `${name}.html`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, html);
+  writeFileSync(file, withBase(html));
 }
-// Old links from the previous site keep working.
-const redirects = [
-  ...products.map(p => `/piece-${p.id}  ${url(p)}  301`),
-  '/edit.html  /edit  301', '/shop.html  /shop  301',
-];
-writeFileSync(join(out, '_redirects'), redirects.join('\n') + '\n');
 const sitemap = ['/', '/shop', '/edit', '/occasions', '/journal', '/story', '/help', ...products.map(url)];
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map(u => `<url><loc>${site.url}${u === '/' ? '/' : u}</loc></url>`).join('')}</urlset>\n`);
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);

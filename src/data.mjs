@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'MAVINNYA',
-  url: 'https://unique-choux-9e96cc.netlify.app',
+  url: 'https://smeetkataria7-cmyk.github.io/mavinnya',
   tagline: 'Statement jewellery, handpicked by Ritu',
   // Ritu's WhatsApp number in international format, digits only (e.g. '919812345678').
   // Left empty, WhatsApp buttons still open WhatsApp with the message filled in,

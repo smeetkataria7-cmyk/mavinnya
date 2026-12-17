@@ -246,11 +246,6 @@ p { margin: 0 0 1em; }
 .news-mark { width: 44px; margin: 0 auto 26px; }
 .news h2 { color: var(--cream); margin-bottom: 14px; }
 .news p { color: rgba(246, 239, 227, .72); }
-.news form { display: flex; gap: 10px; max-width: 520px; margin: 34px auto 0; }
-.news input[type=email] { flex: 1; min-width: 0; height: 52px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(246, 239, 227, .3); background: rgba(246, 239, 227, .06); color: var(--cream); font: inherit; }
-.news input::placeholder { color: rgba(246, 239, 227, .5); }
-.news input:focus { outline: none; border-color: var(--gold-2); }
-.news-msg { min-height: 1.6em; margin-top: 16px; color: var(--gold-2) !important; }
 
 /* footer */
 .ftr { background: var(--deeper); color: rgba(246, 239, 227, .72); font-size: .92rem; }

@@ -2,13 +2,11 @@
 
 A static site with no server and no monthly cost. Pages are generated from one data file.
 
-## Put it live on Netlify
+## Where it's hosted
 
-1. Open the site in Netlify (unique-choux-9e96cc), then go to **Deploys**.
-2. Drag the **`dist`** folder onto the "Drag and drop your site output folder here" box.
-3. When the deploy finishes, the new site replaces the old one at the same address.
+GitHub Pages: https://smeetkataria7-cmyk.github.io/mavinnya/
 
-Old product links such as `/piece-7` redirect to the new product pages automatically.
+Every push to `main` rebuilds and redeploys the site automatically (see `.github/workflows/pages.yml`). Progress shows in the repo's **Actions** tab.
 
 ## Change something
 
@@ -16,13 +14,13 @@ Old product links such as `/piece-7` redirect to the new product pages automatic
 - **Look and feel:** edit `public/style.css`.
 - **Add a product:** put its photo in `public/img/` (full size) and `public/img/sm/` (about 640px wide), named by its id (for example `11.webp`), then add an entry to `products` in `src/data.mjs`.
 
-Then rebuild:
+Then preview it locally by rebuilding:
 
 ```
 npm run build
 ```
 
-Preview locally with `npm run preview`, then open http://localhost:5180.
+Then run `npm run preview` and open http://localhost:5180. When it looks right, commit and push, and the live site updates within a minute or two.
 
 ## To confirm with Ritu before launch
 
@@ -35,6 +33,6 @@ These are set in `src/data.mjs`. Until they are filled in, the site still works:
 - **Product copy.** The descriptions and "Why it's in the edit" notes were written from the photos. Ritu should check them, especially materials, finishes and what each set includes.
 - **Our Story page.** It describes Ritu's role in general terms. Add her own words, a portrait, and exhibition dates if she wants them.
 
-## Newsletter sign-ups
+## New-arrivals list
 
-The "Join the list" form uses Netlify Forms. Once deployed, sign-ups appear in Netlify under **Forms > newsletter**. You may need to turn on form detection in Netlify's Forms settings. Locally, the form shows an error because there is no Netlify server.
+The "Join on WhatsApp" button opens WhatsApp with a message asking Ritu to add the shopper to her new-arrivals list. GitHub Pages has no server, so there is no email sign-up form.
