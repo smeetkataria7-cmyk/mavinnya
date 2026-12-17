@@ -570,3 +570,31 @@ body.lock { overflow: hidden; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .rv { opacity: 1; transform: none; }
 }
+
+/* ---------- quieter type: no tracked caps, no ornaments ---------- */
+.eyebrow, .eyebrow.light, .news .eyebrow, .ritu-txt .eyebrow { font-size: .9rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--soft) !important; margin-bottom: 10px; }
+.announce { font-size: .85rem; letter-spacing: 0; text-transform: none; }
+.announce a { color: inherit; text-underline-offset: 3px; }
+.btn { font-size: .95rem; letter-spacing: .01em; text-transform: none; }
+.btn.small { font-size: .88rem; }
+.quick { font-size: .88rem; letter-spacing: 0; text-transform: none; }
+.badge { font-size: .76rem; letter-spacing: .01em; text-transform: none; }
+.hero-tag span { font-size: .85rem; letter-spacing: 0; text-transform: none; }
+.steps li::before { content: 'Step ' counter(s); display: block; font-size: .88rem; color: var(--soft); margin-bottom: 12px; }
+.steps li { counter-increment: s; }
+.help-main .steps li { display: block; }
+.news h2 { margin-bottom: 10px; }
+.mainnav a, .tlink, .search-res .all, .cat p, .card-txt .price, .specs dt, .ftr h3, .facet legend, .sort, .pdp-price, .acc summary, .line .rm, .line .mv, .dr-label, .gal-tag, .gal-count, .sort select { letter-spacing: 0; text-transform: none; }
+.mainnav a { font-size: .92rem; font-weight: 400; }
+.tlink { font-size: .92rem; }
+.cat p, .sort { font-size: .9rem; }
+.card-txt .price { font-size: .88rem; color: var(--soft); }
+.specs dt { font-size: .88rem; }
+.ftr h3 { font-size: .95rem; }
+.facet legend { font-size: .95rem; font-weight: 600; }
+.pdp-price { font-size: .95rem; color: var(--soft); }
+.acc summary { font-size: .98rem; }
+.line .rm, .line .mv { font-size: .85rem; }
+.dr-label { font-size: .88rem; color: var(--soft); }
+.gal-tag, .gal-count { font-size: .8rem; }
+.news::before, .feature-img .arch::after, .story-img .arch::after, .ritu-art::after { display: none; }
