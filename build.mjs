@@ -115,7 +115,7 @@ function newsletter() {
   return `
 <section class="news">
   <div class="news-in rv">
-    <img src="/img/mark-gold.png" alt="" class="news-mark" width="294" height="253">
+    <img src="/img/mark.png" alt="" class="news-mark" width="294" height="253">
     <p class="eyebrow light">The first look</p>
     <h2>See new pieces before anyone else.</h2>
     <p>Ritu shares new arrivals on WhatsApp first. Send one message to join the list.</p>
@@ -153,7 +153,7 @@ function layout({ title, desc = site.tagline, path, body, ogImg = 7 }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#24063a">
+<meta name="theme-color" content="#4b0576">
 <link rel="canonical" href="${site.url}${path === '/' ? '' : path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MAVINNYA">
@@ -277,7 +277,7 @@ pages['index'] = layout({
 </section>
 
 <section class="ritu">
-  <div class="ritu-art rv"><img src="/img/mark-gold.png" alt="" width="294" height="253"><p>Chosen,<br>not collected.</p></div>
+  <div class="ritu-art rv"><img src="/img/mark.png" alt="" width="294" height="253"><p>Chosen,<br>not collected.</p></div>
   <div class="ritu-txt rv">
     <p class="eyebrow">Meet Ritu</p>
     <h2>Every piece here has passed through one pair of hands.</h2>
@@ -463,7 +463,7 @@ pages['story'] = layout({
   body: `
 <section class="story-hero">
   <div class="rv">
-    <img src="/img/mark-gold.png" alt="" width="294" height="253">
+    <img src="/img/mark.png" alt="" width="294" height="253">
     <p class="eyebrow light">Our story</p>
     <h1>Chosen, not collected.</h1>
     <p class="lede">MAVINNYA began with a simple idea: that buying jewellery should feel like asking a friend with very good taste.</p>
