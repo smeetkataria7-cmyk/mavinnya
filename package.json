@@ -1,0 +1,9 @@
+{
+  "name": "mavinnya",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "npx --yes http-server dist -p 5180 -c-1 -e html"
+  }
+}
